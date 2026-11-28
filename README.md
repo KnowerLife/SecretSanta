@@ -170,7 +170,7 @@ RU и EN синхронизированы — `npm run check:i18n-unused` соо
 
 ```bash
 npm run typecheck              # все пакеты
-npm test                       # 89 unit-тестов shared/art/api/web, observability, motion, design-floor и gift-ideas
+npm test                       # 93 unit-теста shared/art/api/web, observability, motion, design-floor, footer и gift-ideas
 npm run check:i18n-unused      # словарь RU/EN
 npm run build                  # API и SSR
 npm run build:pages            # статическая витрина GitHub Pages
