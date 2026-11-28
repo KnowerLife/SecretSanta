@@ -757,6 +757,11 @@ main#main,
   background: var(--santa-surface-2);
 }
 
+/* Фон блока и панели фильтра совпадают: фильтр не выглядит вставкой. */
+.section--ideas {
+  background: var(--santa-surface);
+}
+
 .section-art {
   margin-top: 1.5rem;
 }
@@ -1017,6 +1022,70 @@ main#main,
   padding: var(--santa-space-3);
 }
 
+/* Панель идей в комнате: заголовок-переключатель, список — только по запросу. */
+.ideas-panel__title {
+  margin-bottom: 4px;
+}
+
+.ideas-panel__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--santa-space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--santa-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+.ideas-panel__toggle:focus-visible {
+  outline: 3px solid var(--santa-primary);
+  outline-offset: 2px;
+}
+
+.ideas-panel__chevron {
+  color: var(--santa-primary-text);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.ideas-filter--compact .ideas-filter__results {
+  gap: 8px;
+}
+
+.ideas-filter--compact .ideas-filter__idea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 8px 12px;
+}
+
+.ideas-filter--compact .ideas-filter__idea h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.ideas-filter--compact .ideas-filter__idea .ideas-filter__price {
+  font-size: 0.82rem;
+}
+
+.ideas-filter--compact .ideas-filter__tags {
+  gap: 4px;
+}
+
+.ideas-filter--compact .ideas-filter__idea p:not(.ideas-filter__price) {
+  display: none;
+}
+
 .card__scene {
   height: 190px;
   overflow: hidden;
@@ -1056,6 +1125,8 @@ main#main,
 }
 
 .mode-grid .card {
+  display: flex;
+  flex-direction: column;
   border: 0;
   border-right: 1px solid var(--santa-line);
   border-radius: 0;
@@ -1075,11 +1146,24 @@ main#main,
 }
 
 .mode-grid .card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 1.1rem;
 }
 
 .mode-grid .card p {
   margin-bottom: 12px;
+}
+
+/* Кнопки карточек занимают одинаковую ширину и стоят на одной линии. */
+.mode-grid .btn-row {
+  margin-top: auto;
+}
+
+.mode-grid .btn-row .btn,
+.mode-grid .btn-row .site-demo {
+  width: 100%;
 }
 
 /* Свёрнутый блок «Подробнее об игре» сохраняет легаси-ритм главной. */
@@ -2046,16 +2130,42 @@ main#main,
 .wish-field {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--santa-space-2);
 }
 
-.wish-field input {
-  flex: 1 1 auto;
+.wish-field > input:first-of-type {
+  flex: 1 1 220px;
   min-width: 0;
+}
+
+.wish-field input[type='number'] {
+  flex: 0 0 130px;
+  width: 130px;
+}
+
+.wish-field select {
+  flex: 0 0 150px;
+  width: 150px;
 }
 
 .wish-field .btn {
   flex: 0 0 auto;
+}
+
+.wish-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.wish-item__badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--santa-surface-2);
+  color: var(--santa-muted);
+  font-size: 0.78rem;
 }
 
 .profile-grid {

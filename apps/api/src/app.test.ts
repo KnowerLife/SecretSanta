@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { generateKeyPairSync } from 'node:crypto';
+import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -114,7 +114,11 @@ test('журнал активности доступен только орган
 
 test('вишлист, профиль и статус подарка сохраняются', async () => {
   const room = await createRoom();
-  const wish = await post(`/api/rooms/${room.code}/wishlist`, { text: 'Книга' }, room.token);
+  const wish = await post(
+    `/api/rooms/${room.code}/wishlist`,
+    { text: 'Книга', price: 1500, category: 'family' },
+    room.token,
+  );
   assert.equal(wish.status, 201);
 
   const profile = await post(
@@ -131,12 +135,132 @@ test('вишлист, профиль и статус подарка сохран
     headers: { authorization: `Bearer ${room.token}` },
   });
   const body = (await response.json()) as {
-    room: { members: Array<{ giftStatus: string; wishlist: unknown[]; profile: Record<string, string> }> };
+    room: {
+      members: Array<{
+        giftStatus: string;
+        wishlist: Array<{ text: string; price?: number | null; category?: string | null }>;
+        profile: Record<string, string>;
+      }>;
+    };
   };
   const me = body.room.members.find((member) => member.giftStatus === 'bought');
   assert.ok(me);
   assert.equal(me.wishlist.length, 1);
+  assert.equal(me.wishlist[0]?.price, 1500);
+  assert.equal(me.wishlist[0]?.category, 'family');
   assert.equal(me.profile.size, 'M');
+});
+
+test('цена и категория пожелания видны владельцу, но не другим участникам', async () => {
+  const room = await createRoom();
+  await post(
+    `/api/rooms/${room.code}/wishlist`,
+    { text: 'Книга', price: 1500, category: 'family' },
+    room.token,
+  );
+  const joined = await joinRoom(room.code, room.inviteToken, 'Гость');
+  await post(
+    `/api/rooms/${room.code}/wishlist`,
+    { text: 'Плед', price: 2500, category: 'friend' },
+    joined.token,
+  );
+
+  const response = await call(`/api/rooms/${room.code}`, {
+    headers: { authorization: `Bearer ${joined.token}` },
+  });
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as {
+    room: {
+      members: Array<{
+        name: string;
+        wishlist: Array<{ text: string; price?: number | null; category?: string | null }>;
+      }>;
+    };
+  };
+  const mine = body.room.members.find((member) => member.name === 'Гость');
+  const other = body.room.members.find((member) => member.name === 'Аня');
+  assert.equal(mine?.wishlist[0]?.price, 2500);
+  assert.equal(mine?.wishlist[0]?.category, 'friend');
+  assert.equal(other?.wishlist[0]?.text, 'Книга');
+  assert.equal('price' in (other?.wishlist[0] ?? {}), false);
+  assert.equal('category' in (other?.wishlist[0] ?? {}), false);
+});
+
+test('пожелание отклоняет некорректную цену и категорию', async () => {
+  const room = await createRoom();
+  for (const payload of [
+    { text: 'Книга', price: -1 },
+    { text: 'Книга', price: 1.5 },
+    { text: 'Книга', category: 'unknown' },
+  ]) {
+    const response = await post(`/api/rooms/${room.code}/wishlist`, payload, room.token);
+    assert.equal(response.status, 400, JSON.stringify(payload));
+  }
+});
+
+test('старые пожелания без цены и категории читаются как NULL', async () => {
+  const room = await createRoom();
+  const roomRow = get<{ id: string; organizer_member_id: string }>(
+    'SELECT id, organizer_member_id FROM rooms WHERE code = ?',
+    room.code,
+  );
+  assert.ok(roomRow);
+  run(
+    'INSERT INTO wishlist_items (id, room_id, member_id, text) VALUES (?, ?, ?, ?)',
+    randomUUID(),
+    roomRow!.id,
+    roomRow!.organizer_member_id,
+    'Старое пожелание',
+  );
+
+  const response = await call(`/api/rooms/${room.code}`, {
+    headers: { authorization: `Bearer ${room.token}` },
+  });
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as {
+    me: { id: string };
+    room: {
+      members: Array<{
+        id: string;
+        wishlist: Array<{ price: number | null; category: string | null }>;
+      }>;
+    };
+  };
+  const mine = body.room.members.find((member) => member.id === body.me.id);
+  assert.equal(mine?.wishlist[0]?.price, null);
+  assert.equal(mine?.wishlist[0]?.category, null);
+});
+
+test('assignment открывает получателю его цену и категорию пожеланий', async () => {
+  const room = await createRoom();
+  const roomRow = get<{ id: string }>('SELECT id FROM rooms WHERE code = ?', room.code);
+  assert.ok(roomRow);
+  for (const member of room.room.members) {
+    run(
+      'INSERT INTO wishlist_items (id, room_id, member_id, text, price, category) VALUES (?, ?, ?, ?, ?, ?)',
+      randomUUID(),
+      roomRow!.id,
+      member.id,
+      'Книга',
+      1500,
+      'family',
+    );
+  }
+  const draw = await post(`/api/rooms/${room.code}/draw`, {}, room.token);
+  assert.equal(draw.status, 201);
+
+  const response = await call(`/api/rooms/${room.code}/assignment`, {
+    headers: { authorization: `Bearer ${room.token}` },
+  });
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as {
+    drawn: boolean;
+    recipient: { wishlistItems: Array<{ text: string; price: number | null; category: string | null }> } | null;
+  };
+  assert.equal(body.drawn, true);
+  assert.equal(body.recipient?.wishlistItems.length, 1);
+  assert.equal(body.recipient?.wishlistItems[0]?.price, 1500);
+  assert.equal(body.recipient?.wishlistItems[0]?.category, 'family');
 });
 
 test('чат требует жеребьёвки и хранит сообщения в рамках забега', async () => {

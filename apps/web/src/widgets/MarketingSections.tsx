@@ -262,7 +262,7 @@ export function AudienceSection() {
 export function IdeasSection() {
   const { t } = useI18n();
   return (
-    <section className="section section--tint">
+    <section className="section section--ideas">
       <div className="container">
         <Head kicker={t('ideas.kicker')} title={t('ideas.title')} sub={t('ideas.sub')} />
         <GiftIdeasFilter />

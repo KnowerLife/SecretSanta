@@ -7,11 +7,13 @@ import type {
   AssignmentView,
   RoomView,
   SessionView,
+  WishlistCategory,
 } from '@secret-santa/shared/contracts';
 import { useI18n } from '../app/providers/i18n.tsx';
 import { apiFetch, getLocalRoomBootstrap, rememberRoom, roomToken } from '../shared/api/client.ts';
 import { ChatPanel } from '../features/chat/ChatPanel.tsx';
 import { GiftIdeasFilter } from '../features/gift-ideas/GiftIdeasFilter.tsx';
+import { IDEA_CATEGORIES } from '../features/gift-ideas/catalog.ts';
 import { PushControls } from '../features/local-play/PushControls.tsx';
 import { usePwaInstall } from './SiteHeader.tsx';
 import { Scene } from '../shared/ui/Scene.tsx';
@@ -78,6 +80,10 @@ export function RoomDashboard({ code, bootstrap }: { code: string; bootstrap: Ro
   const [tab, setTab] = useState<Tab>('overview');
   const [overviewSection, setOverviewSection] = useState<'wishes' | 'profile'>('wishes');
   const [wish, setWish] = useState('');
+  const [wishPrice, setWishPrice] = useState('');
+  const [wishCategory, setWishCategory] = useState('');
+  // Идеи раскрываются по запросу: длинный список не должен занимать весь обзор.
+  const [ideasOpen, setIdeasOpen] = useState(false);
   const [profile, setProfile] = useState<ProfileForm>({
     address: '',
     note: '',
@@ -252,11 +258,33 @@ export function RoomDashboard({ code, bootstrap }: { code: string; bootstrap: Ro
     setRevealedState(storedFlag(revealKey));
   }, [guideKey, revealKey]);
 
-  const addWish = async (text: string) => {
+  const addWish = async (
+    text: string,
+    details: { price?: number; category?: WishlistCategory } = {},
+  ) => {
     const trimmed = text.trim();
     if (!trimmed) return;
-    const ok = await mutate(`/api/rooms/${code}/wishlist`, { text: trimmed }, 'POST', 'toast.wishAdded');
-    if (ok) setWish('');
+    const ok = await mutate(
+      `/api/rooms/${code}/wishlist`,
+      { text: trimmed, price: details.price, category: details.category },
+      'POST',
+      'toast.wishAdded',
+    );
+    if (ok) {
+      setWish('');
+      setWishPrice('');
+      setWishCategory('');
+    }
+  };
+
+  const addFormWish = () => {
+    const price = wishPrice.trim() ? Number(wishPrice) : undefined;
+    return addWish(wish, {
+      price: price != null && Number.isFinite(price) ? price : undefined,
+      category: IDEA_CATEGORIES.includes(wishCategory as WishlistCategory)
+        ? (wishCategory as WishlistCategory)
+        : undefined,
+    });
   };
 
   const setAnti = async (text: string) => {
@@ -377,17 +405,36 @@ export function RoomDashboard({ code, bootstrap }: { code: string; bootstrap: Ro
               drawn={drawn}
               revealed={revealed}
               onReveal={reveal}
+              budgetMin={room?.budgetMin ?? 0}
+              budgetMax={room?.budgetMax ?? 0}
             />
 
-            <section className="panel" aria-labelledby="gift-ideas-title">
-              <h2 id="gift-ideas-title">{t('filter.roomTitle')}</h2>
+            <section className="panel ideas-panel" aria-labelledby="gift-ideas-title">
+              <h2 className="ideas-panel__title" id="gift-ideas-title">
+                <button
+                  type="button"
+                  className="ideas-panel__toggle"
+                  aria-expanded={ideasOpen}
+                  aria-controls="gift-ideas-body"
+                  onClick={() => setIdeasOpen((open) => !open)}
+                >
+                  {t('filter.roomTitle')}
+                  <span className="ideas-panel__chevron" aria-hidden="true">
+                    {ideasOpen ? '−' : '+'}
+                  </span>
+                </button>
+              </h2>
               <p className="panel__sub">{t('filter.roomSub')}</p>
-              <GiftIdeasFilter
-                compact
-                initialMin={room.budgetMin}
-                initialMax={room.budgetMax}
-                noteKey={room.budgetMin || room.budgetMax ? 'filter.roomNote' : 'filter.note'}
-              />
+              {ideasOpen && (
+                <div id="gift-ideas-body">
+                  <GiftIdeasFilter
+                    compact
+                    initialMin={room.budgetMin}
+                    initialMax={room.budgetMax}
+                    noteKey={room.budgetMin || room.budgetMax ? 'filter.roomNote' : 'filter.note'}
+                  />
+                </div>
+              )}
             </section>
 
             <section className="panel" aria-labelledby="gift-status-title">
@@ -501,10 +548,34 @@ export function RoomDashboard({ code, bootstrap }: { code: string; bootstrap: Ro
                   onChange={(event) => setWish(event.target.value)}
                   placeholder={t('dash.myWishlistPh')}
                 />
+                <label htmlFor="wish-price" className="sr-only">{t('dash.wishPriceLabel')}</label>
+                <input
+                  id="wish-price"
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  max="100000"
+                  aria-label={t('dash.wishPriceLabel')}
+                  value={wishPrice}
+                  onChange={(event) => setWishPrice(event.target.value)}
+                  placeholder="0"
+                />
+                <label htmlFor="wish-category" className="sr-only">{t('dash.wishCategoryLabel')}</label>
+                <select
+                  id="wish-category"
+                  aria-label={t('dash.wishCategoryLabel')}
+                  value={wishCategory}
+                  onChange={(event) => setWishCategory(event.target.value)}
+                >
+                  <option value="">{t('dash.wishCategoryNone')}</option>
+                  {IDEA_CATEGORIES.map((category) => (
+                    <option key={category} value={category}>{t(`filter.category.${category}`)}</option>
+                  ))}
+                </select>
                 <button
                   type="button"
                   className="btn btn--primary"
-                  onClick={() => void addWish(wish)}
+                  onClick={() => void addFormWish()}
                 >
                   {t('dash.myWishlistAdd')}
                 </button>
@@ -514,6 +585,14 @@ export function RoomDashboard({ code, bootstrap }: { code: string; bootstrap: Ro
                 {myMember?.wishlist.map((item) => (
                   <li key={item.id}>
                     <span>{item.text}</span>
+                    <span className="wish-item__meta">
+                      {item.price != null && (
+                        <span className="wish-item__badge">{t('dash.wishMetaPrice', { n: item.price })}</span>
+                      )}
+                      {item.category != null && (
+                        <span className="wish-item__badge">{t(`filter.category.${item.category}`)}</span>
+                      )}
+                    </span>
                     <button
                       type="button"
                       className="btn btn--secondary"

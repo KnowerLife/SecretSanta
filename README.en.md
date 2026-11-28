@@ -170,7 +170,7 @@ Illustrations are generated in `packages/art` and stored in `apps/web/public/art
 
 ```bash
 npm run typecheck              # all packages
-npm test                       # 93 unit tests across shared/art/api/web, observability, motion, design-floor, footer and gift-ideas
+npm test                       # 98 unit tests across shared/art/api/web, observability, motion, design-floor, footer, gift-ideas and wishlist API
 npm run check:i18n-unused      # RU/EN dictionary
 npm run build                  # API and SSR
 npm run build:pages            # static GitHub Pages showcase
