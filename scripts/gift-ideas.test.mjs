@@ -74,7 +74,7 @@ test('filter uses accessible fieldsets, pressed chips and a live count', () => {
 });
 
 test('filter is wired into both the storefront and the room', () => {
-  assert.match(marketing, /<GiftIdeasFilter \/>/);
+  assert.match(marketing, /<GiftIdeasFilter limit=\{3\} \/>/);
   assert.match(dashboard, /<GiftIdeasFilter\s+compact/);
   assert.match(dashboard, /initialMin=\{room\.budgetMin\}/);
   assert.match(dashboard, /initialMax=\{room\.budgetMax\}/);
@@ -85,6 +85,25 @@ test('storefront filter is outside the collapsed disclosure', () => {
   assert.ok(collapsed, 'home disclosure is missing');
   assert.doesNotMatch(collapsed, /IdeasSection/);
   assert.match(home, /<\/details>\s*<\/section>\s*<IdeasSection \/>/);
+});
+
+test('storefront filter is compact, themed and has no decorative art', () => {
+  const ideas = marketing.match(/export function IdeasSection\([\s\S]*?\n\}/)?.[0] ?? '';
+  assert.ok(ideas, 'IdeasSection is missing');
+  assert.match(ideas, /section--compact section--ideas/);
+  assert.match(ideas, /<GiftIdeasFilter limit=\{3\} \/>/);
+  assert.doesNotMatch(ideas, /section-art|<Scene/);
+  const storefrontCss = css.match(/\/\* Витрина: фильтр[\s\S]*?(?=\.section-art \{)/)?.[0] ?? '';
+  assert.ok(storefrontCss, 'storefront filter styles are missing');
+  assert.match(storefrontCss, /\.section--ideas \{[^}]*background: transparent;/);
+  assert.match(storefrontCss, /\.section--ideas \.ideas-filter__controls[\s\S]*?background: var\(--santa-surface\)/);
+  assert.match(storefrontCss, /\.section--ideas \.ideas-filter__idea[\s\S]*?background: var\(--santa-surface\)/);
+  assert.match(storefrontCss, /-webkit-line-clamp: 1/);
+  assert.match(storefrontCss, /\.ideas-filter__more/);
+  assert.match(component, /filter\.showMore/);
+  assert.match(component, /filter\.showLess/);
+  assert.equal(keyCount('filter.showMore'), 2);
+  assert.equal(keyCount('filter.showLess'), 2);
 });
 
 test('idea filter never reads recipient data', () => {

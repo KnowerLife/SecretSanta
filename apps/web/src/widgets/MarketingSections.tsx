@@ -262,13 +262,10 @@ export function AudienceSection() {
 export function IdeasSection() {
   const { t } = useI18n();
   return (
-    <section className="section section--ideas">
+    <section className="section section--compact section--ideas">
       <div className="container">
         <Head kicker={t('ideas.kicker')} title={t('ideas.title')} sub={t('ideas.sub')} />
-        <GiftIdeasFilter />
-        <div className="section-art">
-          <Scene id="gift-ideas" />
-        </div>
+        <GiftIdeasFilter limit={3} />
       </div>
     </section>
   );

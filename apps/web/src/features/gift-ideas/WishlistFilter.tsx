@@ -104,10 +104,12 @@ export function WishlistFilter({ items, initialMin = IDEA_MIN, initialMax = IDEA
         </button>
       </div>
 
-      <p className="ideas-filter__status" role="status">
-        {t('dash.wishFilterCount', { n: visible.length })}
-      </p>
-      <p className="ideas-filter__note">{t('dash.wishFilterNote')}</p>
+      <div className="ideas-filter__summary">
+        <p className="ideas-filter__status" role="status">
+          {t('dash.wishFilterCount', { n: visible.length })}
+        </p>
+        <p className="ideas-filter__note">{t('dash.wishFilterNote')}</p>
+      </div>
 
       {visible.length > 0 ? (
         <ul className="list ideas-filter__results" id={resultsId}>

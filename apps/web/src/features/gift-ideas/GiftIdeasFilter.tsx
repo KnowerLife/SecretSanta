@@ -13,6 +13,8 @@ type Props = {
   initialMax?: number;
   compact?: boolean;
   noteKey?: string;
+  /** Сколько идей показать сразу; остальные — по кнопке «Показать ещё». */
+  limit?: number;
 };
 
 function amount(value: string): number {
@@ -26,6 +28,7 @@ export function GiftIdeasFilter({
   initialMax = IDEA_MAX,
   compact = false,
   noteKey = 'filter.note',
+  limit,
 }: Props) {
   const { t } = useI18n();
   const id = useId();
@@ -36,6 +39,7 @@ export function GiftIdeasFilter({
   const [min, setMin] = useState(String(initialMin || IDEA_MIN));
   const [max, setMax] = useState(String(initialMax || IDEA_MAX));
   const [selected, setSelected] = useState<readonly IdeaCategory[]>([]);
+  const [expanded, setExpanded] = useState(false);
 
   const from = amount(min);
   const to = amount(max);
@@ -45,6 +49,8 @@ export function GiftIdeasFilter({
       idea.min <= to &&
       (selected.length === 0 || idea.categories.some((category) => selected.includes(category))),
   );
+  const hasMore = limit != null && visible.length > limit;
+  const shown = hasMore && !expanded ? visible.slice(0, limit) : visible;
 
   const toggle = (category: IdeaCategory) => {
     setSelected((current) =>
@@ -58,6 +64,7 @@ export function GiftIdeasFilter({
     setMin(String(initialMin || IDEA_MIN));
     setMax(String(initialMax || IDEA_MAX));
     setSelected([]);
+    setExpanded(false);
   };
 
   return (
@@ -118,17 +125,19 @@ export function GiftIdeasFilter({
         </button>
       </div>
 
-      <p className="ideas-filter__status" role="status">
-        {t('filter.count', { n: visible.length })}
-      </p>
-      <p className="ideas-filter__note">{t(noteKey)}</p>
+      <div className="ideas-filter__summary">
+        <p className="ideas-filter__status" role="status">
+          {t('filter.count', { n: visible.length })}
+        </p>
+        <p className="ideas-filter__note">{t(noteKey)}</p>
+      </div>
 
-      {visible.length > 0 ? (
+      {shown.length > 0 ? (
         <ul className="ideas-filter__results" id={resultsId}>
-          {visible.map((idea) => (
+          {shown.map((idea) => (
             <li className="card card__body ideas-filter__idea" key={idea.id} data-idea={idea.id}>
               <h3>{t(`filter.idea.${idea.id}.title`)}</h3>
-              <p>{t(`filter.idea.${idea.id}.text`)}</p>
+              <p title={t(`filter.idea.${idea.id}.text`)}>{t(`filter.idea.${idea.id}.text`)}</p>
               <p className="ideas-filter__price">
                 {t('filter.price', { min: idea.min, max: idea.max })}
               </p>
@@ -144,6 +153,19 @@ export function GiftIdeasFilter({
         <div className="empty-state ideas-filter__empty" id={resultsId}>
           <p>{t('filter.empty')}</p>
         </div>
+      )}
+
+      {hasMore && (
+        <button
+          type="button"
+          className="ideas-filter__more"
+          aria-controls={resultsId}
+          onClick={() => setExpanded((current) => !current)}
+        >
+          {expanded
+            ? t('filter.showLess')
+            : t('filter.showMore', { n: visible.length - (limit ?? visible.length) })}
+        </button>
       )}
     </div>
   );
