@@ -23,6 +23,8 @@ import type {
   RoomView,
   RoomTheme,
   SessionView,
+  WishlistCategory,
+  WishlistItemView,
 } from '@secret-santa/shared/contracts';
 import { drawAssignments } from '@secret-santa/shared/draw';
 import { apiReporter } from './observability.ts';
@@ -133,11 +135,26 @@ function roomMembers(roomId: string): MemberRow[] {
   return all<MemberRow>('SELECT * FROM members WHERE room_id = ? ORDER BY created_at, name', roomId);
 }
 
-function wishlistOf(memberId: string): Array<{ id: string; text: string }> {
-  return all<{ id: string; text: string }>(
-    'SELECT id, text FROM wishlist_items WHERE member_id = ? ORDER BY created_at',
+function wishlistOf(memberId: string): WishlistItemView[] {
+  return all<{
+    id: string;
+    text: string;
+    price: number | null;
+    category: string | null;
+  }>(
+    'SELECT id, text, price, category FROM wishlist_items WHERE member_id = ? ORDER BY created_at',
     memberId,
-  );
+  ).map((item) => ({
+    id: item.id,
+    text: item.text,
+    price: item.price ?? null,
+    category: (item.category as WishlistCategory | null) ?? null,
+  }));
+}
+
+/** Чужие пожелания остаются доступными только как текст: цена и категория — приватные поля. */
+function publicWishlist(items: WishlistItemView[]): WishlistItemView[] {
+  return items.map(({ id, text }) => ({ id, text }));
 }
 
 function profileOf(member: MemberRow): Record<string, string> {
@@ -224,7 +241,7 @@ function authenticate(c: RequestCtx, code: string): AuthContext | null {
   return { room, member, sessionId: session.session_id, token };
 }
 
-function buildRoomView(room: RoomRow): RoomView {
+function buildRoomView(room: RoomRow, viewerId?: string): RoomView {
   const members = roomMembers(room.id);
   return {
     code: room.code,
@@ -235,14 +252,17 @@ function buildRoomView(room: RoomRow): RoomView {
     budgetMin: room.budget_min,
     budgetMax: room.budget_max,
     status: room.status,
-    members: members.map((member) => ({
-      id: member.id,
-      name: member.name,
-      role: member.role,
-      giftStatus: member.gift_status,
-      wishlist: wishlistOf(member.id),
-      profile: profileOf(member),
-    })),
+    members: members.map((member) => {
+      const wishlist = wishlistOf(member.id);
+      return {
+        id: member.id,
+        name: member.name,
+        role: member.role,
+        giftStatus: member.gift_status,
+        wishlist: member.id === viewerId ? wishlist : publicWishlist(wishlist),
+        profile: profileOf(member),
+      };
+    }),
     exclusions: all<{ member_a: string; member_b: string; group_name: string | null }>(
       'SELECT member_a, member_b, group_name FROM exclusions WHERE room_id = ?',
       room.id,
@@ -449,7 +469,7 @@ app.post('/api/rooms', async (c) => {
       sessionId,
       inviteToken,
       memberToken,
-      room: room ? buildRoomView(room) : null,
+      room: room ? buildRoomView(room, organizerId) : null,
     },
     201,
   );
@@ -541,7 +561,7 @@ app.post('/api/rooms/demo', async (c) => {
   emit(roomId, 'room.drawn', organizerId, { runId: latestRun(roomId)?.id ?? null, pairs: pairs?.length ?? 0 });
   const room = roomByCode(code);
   return c.json(
-    { ok: true, demo: true, code, token: sessionToken, memberToken, inviteToken, room: room ? buildRoomView(room) : null },
+    { ok: true, demo: true, code, token: sessionToken, memberToken, inviteToken, room: room ? buildRoomView(room, organizerId) : null },
     201,
   );
 });
@@ -637,7 +657,7 @@ app.post('/api/rooms/join', async (c) => {
     sessionId,
     memberToken: newMemberToken,
     joinMode,
-    room: buildRoomView(room),
+    room: buildRoomView(room, member.id),
   });
 });
 
@@ -645,7 +665,7 @@ app.get('/api/rooms/:code', (c) => {
   const auth = authenticate(c, c.req.param('code'));
   if (!auth) return fail(401, 'unauthorized');
   return c.json({
-    room: buildRoomView(auth.room),
+    room: buildRoomView(auth.room, auth.member.id),
     me: {
       id: auth.member.id,
       name: auth.member.name,
@@ -672,12 +692,14 @@ app.get('/api/rooms/:code/assignment', (c) => {
   const recipient = get<MemberRow>('SELECT * FROM members WHERE id = ?', assignment.recipient_id);
   if (!recipient) return c.json({ drawn: false, recipient: null } satisfies AssignmentView);
 
+  const wishlistItems = wishlistOf(recipient.id);
   return c.json({
     drawn: true,
     recipient: {
       id: recipient.id,
       name: recipient.name,
-      wishlist: wishlistOf(recipient.id).map((item) => item.text),
+      wishlist: wishlistItems.map((item) => item.text),
+      wishlistItems,
       profile: profileOf(recipient),
     },
   } satisfies AssignmentView);
@@ -788,7 +810,7 @@ app.post('/api/rooms/:code/members', async (c) => {
   run('INSERT INTO members (id, room_id, name, role, created_at) VALUES (?, ?, ?, ?, ?)', id, auth.room.id, input.name, 'participant', new Date().toISOString());
   emit(auth.room.id, 'room.member_added', auth.member.id, { name: input.name, memberId: id });
   const room = roomByCode(auth.room.code);
-  return c.json({ ok: true, memberId: id, room: room ? buildRoomView(room) : null }, 201);
+  return c.json({ ok: true, memberId: id, room: room ? buildRoomView(room, auth.member.id) : null }, 201);
 });
 
 app.delete('/api/rooms/:code/members/:id', (c) => {
@@ -810,7 +832,7 @@ app.delete('/api/rooms/:code/members/:id', (c) => {
   run('DELETE FROM members WHERE id = ?', id);
   emit(auth.room.id, 'room.member_removed', auth.member.id, { memberId: id });
   const room = roomByCode(auth.room.code);
-  return c.json({ ok: true, room: room ? buildRoomView(room) : null });
+  return c.json({ ok: true, room: room ? buildRoomView(room, auth.member.id) : null });
 });
 
 app.post('/api/rooms/:code/groups', async (c) => {
@@ -864,11 +886,13 @@ app.post('/api/rooms/:code/wishlist', async (c) => {
 
   const id = newId('wish');
   run(
-    'INSERT INTO wishlist_items (id, room_id, member_id, text) VALUES (?, ?, ?, ?)',
+    'INSERT INTO wishlist_items (id, room_id, member_id, text, price, category) VALUES (?, ?, ?, ?, ?, ?)',
     id,
     auth.room.id,
     auth.member.id,
     input.text,
+    input.price ?? null,
+    input.category ?? null,
   );
   emit(auth.room.id, 'room.wishlist_updated', auth.member.id, { memberId: auth.member.id });
   return c.json({ ok: true, id }, 201);

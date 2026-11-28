@@ -1,5 +1,6 @@
-import type { AssignmentView } from '@secret-santa/shared/contracts';
+import type { AssignmentView, WishlistItemView } from '@secret-santa/shared/contracts';
 import { useI18n } from '../../app/providers/i18n.tsx';
+import { WishlistFilter } from '../../features/gift-ideas/WishlistFilter.tsx';
 import { Scene } from '../../shared/ui/Scene.tsx';
 
 type Recipient = AssignmentView['recipient'];
@@ -18,11 +19,15 @@ export function RevealCard({
   drawn,
   revealed,
   onReveal,
+  budgetMin,
+  budgetMax,
 }: {
   recipient: Recipient;
   drawn: boolean;
   revealed: boolean;
   onReveal: () => void;
+  budgetMin: number;
+  budgetMax: number;
 }) {
   const { t } = useI18n();
 
@@ -61,6 +66,10 @@ export function RevealCard({
   }
 
   const profile = Object.entries(recipient.profile).filter(([key, value]) => PROFILE_LABELS[key] && value);
+  // Старый кэш assignment мог сохранить только тексты — не теряем их после обновления контракта.
+  const wishlistItems: WishlistItemView[] = recipient.wishlistItems?.length
+    ? recipient.wishlistItems
+    : recipient.wishlist.map((text, index) => ({ id: `legacy-${index}`, text }));
 
   return (
     <section className="panel reveal-card animated zoomIn motion-reveal" aria-labelledby="recipient-title">
@@ -72,12 +81,10 @@ export function RevealCard({
         {recipient.name}
       </h3>
       <h4>{t('dash.recipientWishlist')}</h4>
-      {recipient.wishlist.length === 0 ? (
+      {wishlistItems.length === 0 ? (
         <p className="panel__sub">{t('dash.recipientWishlistEmpty')}</p>
       ) : (
-        <ul className="list">
-          {recipient.wishlist.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}
-        </ul>
+        <WishlistFilter items={wishlistItems} initialMin={budgetMin} initialMax={budgetMax} />
       )}
       <h4>{t('dash.recipientProfileTitle')}</h4>
       {profile.length === 0 ? (

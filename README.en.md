@@ -6,7 +6,7 @@
 
 [![CI v69](https://github.com/KnowerLife/SecretSanta/actions/workflows/ci-v69.yml/badge.svg)](https://github.com/KnowerLife/SecretSanta/actions/workflows/ci-v69.yml)
 [![Pages demo](https://img.shields.io/badge/Pages-live%20demo-2F6FB0?style=flat-square&logo=github)](https://knowerlife.github.io/SecretSanta/)
-[![v10.0.0](https://img.shields.io/badge/version-v10.0.0-6B4EFF?style=flat-square)](https://github.com/KnowerLife/SecretSanta/releases)
+[![v10.1.0](https://img.shields.io/badge/version-v10.1.0-6B4EFF?style=flat-square)](https://github.com/KnowerLife/SecretSanta/releases)
 [![PWA](https://img.shields.io/badge/PWA-offline%20ready-183B70?style=flat-square)](#pwa-and-offline)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6B4EFF?style=flat-square)](#license)
 
@@ -170,7 +170,7 @@ Illustrations are generated in `packages/art` and stored in `apps/web/public/art
 
 ```bash
 npm run typecheck              # all packages
-npm test                       # 83 unit tests across shared/art/api/web, observability, motion and design-floor
+npm test                       # 99 unit tests across shared/art/api/web, observability, motion, design-floor, footer, gift-ideas and wishlist API
 npm run check:i18n-unused      # RU/EN dictionary
 npm run build                  # API and SSR
 npm run build:pages            # static GitHub Pages showcase
@@ -205,13 +205,13 @@ Template: `.env.example`. Key variables:
 ## Releases and rollback
 
 - **Demo:** `.github/workflows/deploy-pages.yml` publishes the showcase from `develop` and `main`, or manually. No separate Pages tag is needed.
-- **Full stack:** `.github/workflows/publish-images.yml` publishes images to GHCR on `v*` tags or manually. Final release: `v10.0.0` (images also tagged `100`); previous known-good: `v9.5.0`; `stable` points to the latest stable release.
+- **Full stack:** `.github/workflows/publish-images.yml` publishes images to GHCR on `v*` tags or manually. Final release: `v10.1.0` (images tagged `v10.1.0` and `latest`); previous known-good: `v10.0.0`; `stable` points to the latest stable release.
 
 ```bash
-git tag -a v10.0.0 -m "v10.0.0"
-git tag -a stable -m "Stable: v10.0.0"
-git push origin v10.0.0 stable
-docker manifest inspect ghcr.io/<owner>/secret-santa-api:100
+git tag -a v10.1.0 -m "v10.1.0"
+git tag -a stable -m "Stable: v10.1.0"
+git push origin v10.1.0 stable
+docker manifest inspect ghcr.io/<owner>/secret-santa-api:v10.1.0
 ```
 
 To roll back, preserve the `v69_api_data` volume, check migration compatibility and recreate the services:

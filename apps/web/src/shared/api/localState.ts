@@ -17,6 +17,8 @@ import type {
   RoomMemberView,
   RoomTheme,
   RoomView,
+  WishlistCategory,
+  WishlistItemView,
 } from '@secret-santa/shared/contracts';
 import { apiError, rememberRoom, roomToken } from './http.ts';
 
@@ -36,6 +38,21 @@ export interface LocalOutboxEntry {
 
 const THEMES: RoomTheme[] = ['winter', 'midnight', 'cozy'];
 const STATUSES = ['none', 'idea', 'bought', 'done'] as const;
+const WISHLIST_CATEGORIES = ['friend', 'family', 'team'] as const;
+
+function normaliseWishlistItem(raw: unknown): WishlistItemView {
+  const item = isRecord(raw) ? raw : {};
+  const price = typeof item.price === 'number' ? item.price : Number.NaN;
+  const category = WISHLIST_CATEGORIES.includes(item.category as WishlistCategory)
+    ? (item.category as WishlistCategory)
+    : null;
+  return {
+    id: String(item.id ?? newId('wish')),
+    text: String(item.text ?? ''),
+    price: Number.isFinite(price) && price >= 0 ? Math.round(price) : null,
+    category,
+  };
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -61,7 +78,9 @@ function localToken(kind: 'sess' | 'mem' | 'invite', code: string, memberId: str
 function normaliseMember(raw: LocalMember): LocalMember {
   const id = String(raw?.id ?? '');
   const wishlist = Array.isArray(raw?.wishlist)
-    ? raw.wishlist.filter((item) => item && typeof item.text === 'string').map((item) => ({ id: String(item.id ?? newId('wish')), text: String(item.text) }))
+    ? raw.wishlist
+        .filter((item) => isRecord(item) && typeof item.text === 'string')
+        .map((item) => normaliseWishlistItem(item))
     : [];
   const profile: Record<string, string> = {};
   if (isRecord(raw?.profile)) {
@@ -217,7 +236,9 @@ function publicRoomView(room: LocalRoom): RoomView {
     name: member.name,
     role: member.role,
     giftStatus: member.giftStatus,
-    wishlist: member.wishlist.map((item) => ({ id: item.id, text: item.text })),
+    wishlist: member.id === room.meId
+      ? member.wishlist.map((item) => ({ ...item }))
+      : member.wishlist.map(({ id, text }) => ({ id, text })),
     profile: { ...member.profile },
   }));
   return {
@@ -549,13 +570,28 @@ export function removeLocalMember(code: string, id: string): { ok: boolean } {
   return { ok: true };
 }
 
-export function addLocalWishlist(code: string, text: string): { ok: boolean; id: string } {
+export type LocalWishDetails = {
+  price?: unknown;
+  category?: unknown;
+};
+
+export function addLocalWishlist(
+  code: string,
+  text: string,
+  details: LocalWishDetails = {},
+): { ok: boolean; id: string } {
   const room = requireLocalRoom(code);
   const member = meMember(room);
   const trimmed = text.trim();
   if (!trimmed) throw apiError('invalid_input', 400, 'invalid_input');
+  const price = typeof details.price === 'number' && Number.isFinite(details.price) && details.price >= 0
+    ? Math.round(details.price)
+    : null;
+  const category = WISHLIST_CATEGORIES.includes(details.category as WishlistCategory)
+    ? (details.category as WishlistCategory)
+    : null;
   const id = newId('wish');
-  member.wishlist.push({ id, text: trimmed });
+  member.wishlist.push({ id, text: trimmed, price, category });
   appendActivity(room, 'room.wishlist_updated', { memberId: member.id }, member.id);
   markDirty(room);
   upsertLocalRoom(room);
@@ -631,7 +667,13 @@ export function readLocalActivity(code: string, limit = 20): { activity: Activit
 
 export function localAssignment(code: string): {
   drawn: boolean;
-  recipient: { id: string; name: string; wishlist: string[]; profile: Record<string, string> } | null;
+  recipient: {
+    id: string;
+    name: string;
+    wishlist: string[];
+    wishlistItems: WishlistItemView[];
+    profile: Record<string, string>;
+  } | null;
 } {
   const room = requireLocalRoom(code);
   const recipientId = room.assignment[room.meId];
@@ -644,6 +686,7 @@ export function localAssignment(code: string): {
       id: recipient.id,
       name: recipient.name,
       wishlist: recipient.wishlist.map((item) => item.text),
+      wishlistItems: recipient.wishlist.map((item) => ({ ...item })),
       profile: { ...recipient.profile },
     },
   };

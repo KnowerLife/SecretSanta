@@ -757,6 +757,135 @@ main#main,
   background: var(--santa-surface-2);
 }
 
+/* Витрина: фильтр встроен в фон страницы — без белой «плашки» и лишней сцены. */
+.section--ideas {
+  padding: 1.75rem 0;
+  background: transparent;
+}
+
+.section--ideas .section__head {
+  max-width: 680px;
+  margin-bottom: var(--santa-space-3);
+}
+
+.section--ideas .section__head h2 {
+  margin: 8px 0 4px;
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+}
+
+.section--ideas .section__head p {
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.section--ideas .ideas-filter {
+  gap: var(--santa-space-3);
+}
+
+.section--ideas .ideas-filter__controls {
+  align-items: flex-end;
+  gap: 10px 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--santa-line);
+  border-radius: 18px;
+  background: var(--santa-surface);
+  box-shadow: var(--santa-shadow-sm);
+}
+
+.section--ideas .ideas-filter legend {
+  margin-bottom: 4px;
+  color: var(--santa-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.section--ideas .ideas-filter__range label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.section--ideas .ideas-filter__range input {
+  width: 90px;
+  background: var(--santa-input-bg);
+}
+
+.section--ideas .ideas-filter__reset {
+  margin-left: auto;
+}
+
+.section--ideas .ideas-filter__results {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--santa-space-3);
+}
+
+.section--ideas .ideas-filter__idea {
+  align-content: start;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--santa-line);
+  border-radius: 18px;
+  background: var(--santa-surface);
+  box-shadow: var(--santa-shadow-sm);
+}
+
+.section--ideas .ideas-filter__idea h3 {
+  font-size: 1rem;
+}
+
+.section--ideas .ideas-filter__idea h3 + p {
+  margin-top: 0;
+}
+
+.section--ideas .ideas-filter__idea p:not(.ideas-filter__price) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.section--ideas .ideas-filter__price {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--santa-primary-soft);
+  color: var(--santa-primary-text);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.section--ideas .ideas-filter__tags {
+  margin-top: 1px;
+}
+
+.section--ideas .ideas-filter__tags li {
+  padding: 2px 7px;
+  font-size: 0.72rem;
+}
+
+.section--ideas .ideas-filter__more {
+  justify-self: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--santa-line-strong);
+  border-radius: 999px;
+  background: var(--santa-surface);
+  color: var(--santa-primary-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  transition: border-color var(--santa-dur-control) var(--santa-ease-ui), background-color var(--santa-dur-control) var(--santa-ease-ui);
+}
+
+.section--ideas .ideas-filter__more:hover {
+  border-color: var(--santa-primary);
+  background: var(--santa-primary-soft);
+}
+
 .section-art {
   margin-top: 1.5rem;
 }
@@ -839,6 +968,256 @@ main#main,
   gap: 10px;
 }
 
+/* Подбор идей по бюджету и категории: одинаково работает на витрине и в комнате. */
+.ideas-filter {
+  display: grid;
+  gap: var(--santa-space-4);
+}
+
+.ideas-filter__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--santa-space-4);
+  padding: var(--santa-space-4);
+  border: 1px solid var(--santa-line);
+  border-radius: var(--santa-radius);
+  background: var(--santa-surface);
+  box-shadow: var(--santa-shadow-sm);
+}
+
+.ideas-filter fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ideas-filter legend {
+  margin-bottom: var(--santa-space-2);
+  color: var(--santa-ink);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.ideas-filter__range {
+  display: flex;
+  gap: var(--santa-space-2);
+}
+
+.ideas-filter__range label {
+  display: grid;
+  gap: 4px;
+  color: var(--santa-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ideas-filter__range input {
+  width: 110px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--santa-line);
+  border-radius: var(--santa-radius-control);
+  background: var(--santa-surface-2);
+  color: var(--santa-ink);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.ideas-filter__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--santa-space-2);
+}
+
+.ideas-filter__chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--santa-line);
+  border-radius: 999px;
+  background: var(--santa-surface-2);
+  color: var(--santa-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: border-color var(--santa-dur-control) var(--santa-ease-ui), background-color var(--santa-dur-control) var(--santa-ease-ui), color var(--santa-dur-control) var(--santa-ease-ui);
+}
+
+.ideas-filter__chip[aria-pressed='true'] {
+  border-color: var(--santa-primary);
+  background: var(--santa-primary-soft);
+  color: var(--santa-primary-text);
+}
+
+.ideas-filter__reset {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--santa-primary-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ideas-filter input:focus-visible,
+.ideas-filter button:focus-visible {
+  outline: 3px solid var(--santa-primary);
+  outline-offset: 2px;
+}
+
+.ideas-filter__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.ideas-filter__status,
+.ideas-filter__note {
+  margin: 0;
+  color: var(--santa-muted);
+  font-size: 0.9rem;
+}
+
+.ideas-filter__note {
+  font-size: 0.85rem;
+}
+
+.ideas-filter__results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--santa-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ideas-filter__idea {
+  display: grid;
+  align-content: start;
+  gap: var(--santa-space-2);
+}
+
+.ideas-filter__idea h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.ideas-filter__idea p {
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.ideas-filter .ideas-filter__price {
+  color: var(--santa-primary-text);
+  font-weight: 800;
+}
+
+.ideas-filter__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ideas-filter__tags li {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--santa-surface-2);
+  color: var(--santa-muted);
+  font-size: 0.78rem;
+}
+
+.ideas-filter__empty {
+  padding: var(--santa-space-5);
+  text-align: center;
+}
+
+.ideas-filter--compact .ideas-filter__controls {
+  padding: var(--santa-space-3);
+}
+
+.ideas-filter--compact .ideas-filter__results {
+  grid-template-columns: 1fr;
+}
+
+.ideas-filter--compact .ideas-filter__idea {
+  padding: var(--santa-space-3);
+}
+
+/* Панель идей в комнате: заголовок-переключатель, список — только по запросу. */
+.ideas-panel__title {
+  margin-bottom: 4px;
+}
+
+.ideas-panel__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--santa-space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--santa-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+.ideas-panel__toggle:focus-visible {
+  outline: 3px solid var(--santa-primary);
+  outline-offset: 2px;
+}
+
+.ideas-panel__chevron {
+  color: var(--santa-primary-text);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.ideas-filter--compact .ideas-filter__results {
+  gap: 8px;
+}
+
+.ideas-filter--compact .ideas-filter__idea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 8px 12px;
+}
+
+.ideas-filter--compact .ideas-filter__idea h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.ideas-filter--compact .ideas-filter__idea .ideas-filter__price {
+  font-size: 0.82rem;
+}
+
+.ideas-filter--compact .ideas-filter__tags {
+  gap: 4px;
+}
+
+.ideas-filter--compact .ideas-filter__idea p:not(.ideas-filter__price) {
+  display: none;
+}
+
 .card__scene {
   height: 190px;
   overflow: hidden;
@@ -878,6 +1257,8 @@ main#main,
 }
 
 .mode-grid .card {
+  display: flex;
+  flex-direction: column;
   border: 0;
   border-right: 1px solid var(--santa-line);
   border-radius: 0;
@@ -897,11 +1278,24 @@ main#main,
 }
 
 .mode-grid .card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 1.1rem;
 }
 
 .mode-grid .card p {
   margin-bottom: 12px;
+}
+
+/* Кнопки карточек занимают одинаковую ширину и стоят на одной линии. */
+.mode-grid .btn-row {
+  margin-top: auto;
+}
+
+.mode-grid .btn-row .btn,
+.mode-grid .btn-row .site-demo {
+  width: 100%;
 }
 
 /* Свёрнутый блок «Подробнее об игре» сохраняет легаси-ритм главной. */
@@ -1082,7 +1476,7 @@ main#main,
   position: relative;
   isolation: isolate;
   margin-top: 2.25rem;
-  padding: clamp(2.5rem, 5vw, 4rem) 0 var(--santa-space-5);
+  padding: clamp(2rem, 4vw, 3rem) 0 var(--santa-space-4);
   background: var(--santa-footer-bg);
   color: var(--santa-footer-ink);
   font-size: 0.95rem;
@@ -1123,12 +1517,11 @@ main#main,
 
 .footer-title {
   display: block;
-  margin: 0 0 var(--santa-space-3);
+  margin: 0 0 var(--santa-space-2);
   color: var(--santa-footer-ink);
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .footer-brand__link {
@@ -1187,23 +1580,10 @@ main#main,
   transition: background-color var(--santa-dur-control) var(--santa-ease-ui), color var(--santa-dur-control) var(--santa-ease-ui);
 }
 
-.footer-nav a::after {
-  content: '→';
-  margin-left: auto;
-  padding-left: var(--santa-space-2);
-  color: var(--santa-footer-accent);
-  opacity: 0;
-}
-
 .footer-nav a:hover,
 .footer-nav a:focus-visible {
   background: var(--santa-footer-panel);
   color: var(--santa-footer-ink);
-}
-
-.footer-nav a:hover::after,
-.footer-nav a:focus-visible::after {
-  opacity: 1;
 }
 
 .footer-install {
@@ -1246,17 +1626,32 @@ main#main,
 
 .footer-bottom {
   grid-column: 1 / -1;
+  padding-top: var(--santa-space-4);
+  border-top: 1px solid var(--santa-footer-line);
+  color: var(--santa-footer-body);
+  font-size: 0.9rem;
+}
+
+.footer-bottom__list {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--santa-space-1) var(--santa-space-4);
-  padding-top: var(--santa-space-4);
-  border-top: 1px solid var(--santa-footer-line);
-  color: var(--santa-footer-body);
-  font-size: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-bottom__list li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .footer-bottom__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: inherit;
   text-decoration: none;
 }
@@ -1697,6 +2092,11 @@ main#main,
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--santa-space-5);
   }
+
+  .ideas-filter__results,
+  .section--ideas .ideas-filter__results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 760px) {
@@ -1733,7 +2133,8 @@ main#main,
   }
 
   .site-footer {
-    margin-top: 2.75rem;
+    margin-top: 2rem;
+    padding-top: 2rem;
   }
 
   .info-disclosure__body .section {
@@ -1772,9 +2173,54 @@ main#main,
     grid-template-columns: 1fr;
   }
 
+  .ideas-filter__controls {
+    width: 100%;
+  }
+
+  .section--ideas {
+    padding: 1.5rem 0;
+  }
+
+  .section--ideas .ideas-filter__controls {
+    gap: var(--santa-space-2);
+  }
+
+  .section--ideas .ideas-filter__results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section--ideas .ideas-filter__idea {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 10px 12px;
+  }
+
+  .section--ideas .ideas-filter__idea h3,
+  .section--ideas .ideas-filter__idea p:not(.ideas-filter__price) {
+    flex: 1 1 100%;
+  }
+
+  .section--ideas .ideas-filter__price {
+    margin: 0;
+  }
+
+  .section--ideas .ideas-filter__tags {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+
+  .ideas-filter__range label {
+    flex: 1 1 100px;
+  }
+
+  .ideas-filter__range input {
+    width: 100%;
+  }
+
   .footer-inner {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--santa-space-5);
+    gap: var(--santa-space-4);
   }
 
   .footer-install {
@@ -1850,16 +2296,42 @@ main#main,
 .wish-field {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--santa-space-2);
 }
 
-.wish-field input {
-  flex: 1 1 auto;
+.wish-field > input:first-of-type {
+  flex: 1 1 220px;
   min-width: 0;
+}
+
+.wish-field input[type='number'] {
+  flex: 0 0 130px;
+  width: 130px;
+}
+
+.wish-field select {
+  flex: 0 0 150px;
+  width: 150px;
 }
 
 .wish-field .btn {
   flex: 0 0 auto;
+}
+
+.wish-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.wish-item__badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--santa-surface-2);
+  color: var(--santa-muted);
+  font-size: 0.78rem;
 }
 
 .profile-grid {

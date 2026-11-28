@@ -168,7 +168,10 @@ export async function localRequest<T>(path: string, options: FetchOptions = {}):
     }
 
     if (action === 'wishlist' && method === 'POST') {
-      const result = addLocalWishlist(roomCode, text(body.text));
+      const result = addLocalWishlist(roomCode, text(body.text), {
+        price: body.price,
+        category: body.category,
+      });
       maybeQueue(options, route, roomCode, method);
       return reply(result);
     }

@@ -6,7 +6,7 @@
 
 [![CI v69](https://github.com/KnowerLife/SecretSanta/actions/workflows/ci-v69.yml/badge.svg)](https://github.com/KnowerLife/SecretSanta/actions/workflows/ci-v69.yml)
 [![Pages demo](https://img.shields.io/badge/Pages-live%20demo-2F6FB0?style=flat-square&logo=github)](https://knowerlife.github.io/SecretSanta/)
-[![v10.0.0](https://img.shields.io/badge/version-v10.0.0-6B4EFF?style=flat-square)](https://github.com/KnowerLife/SecretSanta/releases)
+[![v10.1.0](https://img.shields.io/badge/version-v10.1.0-6B4EFF?style=flat-square)](https://github.com/KnowerLife/SecretSanta/releases)
 [![PWA](https://img.shields.io/badge/PWA-offline%20ready-183B70?style=flat-square)](#pwa-и-офлайн)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6B4EFF?style=flat-square)](#лицензия)
 
@@ -170,7 +170,7 @@ RU и EN синхронизированы — `npm run check:i18n-unused` соо
 
 ```bash
 npm run typecheck              # все пакеты
-npm test                       # 83 unit-теста shared/art/api/web, observability, motion и design-floor
+npm test                       # 99 unit-тестов shared/art/api/web, observability, motion, design-floor, footer, gift-ideas и wishlist API
 npm run check:i18n-unused      # словарь RU/EN
 npm run build                  # API и SSR
 npm run build:pages            # статическая витрина GitHub Pages
@@ -205,13 +205,13 @@ CI на `ubuntu-24.04` прогоняет типопроверку, тесты, 
 ## Релизы и откат
 
 - **Демо:** workflow `.github/workflows/deploy-pages.yml` публикует витрину из `develop` и `main` или вручную. Отдельный тег для Pages не нужен.
-- **Полный стек:** `.github/workflows/publish-images.yml` публикует образы в GHCR по тегу `v*` или вручную. Final-релиз — `v10.0.0` (образы также с тегом `100`), предыдущий рабочий — `v9.5.0`; тег `stable` указывает на последний стабильный релиз.
+- **Полный стек:** `.github/workflows/publish-images.yml` публикует образы в GHCR по тегу `v*` или вручную. Final-релиз — `v10.1.0` (образы с тегами `v10.1.0` и `latest`), предыдущий рабочий — `v10.0.0`; тег `stable` указывает на последний стабильный релиз.
 
 ```bash
-git tag -a v10.0.0 -m "v10.0.0"
-git tag -a stable -m "Stable: v10.0.0"
-git push origin v10.0.0 stable
-docker manifest inspect ghcr.io/<владелец>/secret-santa-api:100
+git tag -a v10.1.0 -m "v10.1.0"
+git tag -a stable -m "Stable: v10.1.0"
+git push origin v10.1.0 stable
+docker manifest inspect ghcr.io/<владелец>/secret-santa-api:v10.1.0
 ```
 
 Для отката сохраните том `v69_api_data`, проверьте совместимость миграций и пересоздайте сервисы:

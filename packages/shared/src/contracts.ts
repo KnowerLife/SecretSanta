@@ -51,8 +51,12 @@ export const exclusionSchema = z.object({
   groupName: z.string().max(80).optional(),
 });
 
+export const wishlistCategorySchema = z.enum(['friend', 'family', 'team']);
+
 export const wishlistSchema = z.object({
   text: z.string().min(1).max(500),
+  price: z.number().int().min(0).max(1_000_000).optional(),
+  category: wishlistCategorySchema.optional(),
 });
 
 export const giftStatusSchema = z.object({
@@ -95,6 +99,7 @@ export type GroupInput = z.infer<typeof groupSchema>;
 export type PushSubscribeInput = z.infer<typeof pushSubscribeSchema>;
 export type MessageInput = z.infer<typeof messageSchema>;
 export type RoomTheme = z.infer<typeof roomThemeSchema>;
+export type WishlistCategory = z.infer<typeof wishlistCategorySchema>;
 
 /** Идентификатор, полученный из токена v68 через таблицу соответствий. */
 export interface LegacyIdentity {
@@ -104,12 +109,23 @@ export interface LegacyIdentity {
   sessionId?: string;
 }
 
+/**
+ * Поля price/category приходят только владельцу пожелания и Санте после раскрытия.
+ * В общем RoomView для чужих участников они отсутствуют.
+ */
+export interface WishlistItemView {
+  id: string;
+  text: string;
+  price?: number | null;
+  category?: WishlistCategory | null;
+}
+
 export interface RoomMemberView {
   id: string;
   name: string;
   role: 'organizer' | 'participant';
   giftStatus: 'none' | 'idea' | 'bought' | 'done';
-  wishlist: Array<{ id: string; text: string }>;
+  wishlist: WishlistItemView[];
   profile: Record<string, string>;
 }
 
@@ -134,6 +150,7 @@ export interface AssignmentView {
     id: string;
     name: string;
     wishlist: string[];
+    wishlistItems: WishlistItemView[];
     profile: Record<string, string>;
   } | null;
 }
