@@ -35,11 +35,11 @@ export function HomePage() {
             <PrivacySection />
             <RulesSection />
             <AudienceSection />
-            <IdeasSection />
             <ScenariosSection />
           </div>
         </details>
       </section>
+      <IdeasSection />
       <FaqSection />
       <CtaSection />
     </>

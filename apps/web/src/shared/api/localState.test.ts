@@ -80,6 +80,36 @@ test('локальное состояние переживает перезаг�
   assert.equal(storage.getItem(LOCAL_STATE_KEY), before);
 });
 
+test('локальные пожелания хранят цену и категорию, но не раскрывают чужие', () => {
+  const room = newRoom();
+  addLocalWishlist(room.code, 'Книга', { price: 1500, category: 'family' });
+
+  const parsed = JSON.parse(storage.getItem(LOCAL_STATE_KEY)!) as {
+    rooms: Array<{
+      code: string;
+      meId: string;
+      members: Array<{ id: string; wishlist: unknown[] }>;
+    }>;
+  };
+  const saved = parsed.rooms.find((item) => item.code === room.code)!;
+  const other = saved.members.find((member) => member.id !== saved.meId)!;
+  other.wishlist.push({ id: 'other-wish', text: 'Чужой плед', price: 2500, category: 'friend' });
+  storage.setItem(LOCAL_STATE_KEY, JSON.stringify(parsed));
+
+  const view = localRoomView(room.code);
+  const mine = view.room.members.find((member) => member.id === view.me.id);
+  assert.equal(mine?.wishlist[0]?.price, 1500);
+  assert.equal(mine?.wishlist[0]?.category, 'family');
+  const foreign = view.room.members.find((member) => member.id === other.id)?.wishlist[0];
+  assert.deepEqual(foreign, { id: 'other-wish', text: 'Чужой плед' });
+
+  drawLocalRoom(room.code);
+  const assignment = localAssignment(room.code);
+  if (assignment.recipient?.id === other.id) {
+    assert.equal(assignment.recipient.wishlistItems[0]?.price, 2500);
+  }
+});
+
 test('жеребьёвка использует общий алгоритм и хранит только пару текущего участника', () => {
   const room = newRoom();
   const result = drawLocalRoom(room.code);
