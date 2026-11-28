@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [10.1.0] — 2026-11-28
+
 ### Added
 
 - Фильтр иллюстративных идей подарков по бюджету и категории («другу / семье / команде») на витрине и в комнате. В комнате начальный диапазон берётся из бюджета комнаты; каталог идей не читает чужие пожелания.
@@ -215,7 +217,8 @@ v69.0.0 — рекомендуемая точка входа для разраб
 
 - Контраст темы `cozy` и версии ассетов/service worker обновлены до v68.
 
-[Unreleased]: https://github.com/KnowerLife/SecretSanta/compare/v10.0.0...HEAD
+[Unreleased]: https://github.com/KnowerLife/SecretSanta/compare/v10.1.0...HEAD
+[10.1.0]: https://github.com/KnowerLife/SecretSanta/compare/v10.0.0...v10.1.0
 [10.0.0]: https://github.com/KnowerLife/SecretSanta/compare/v9.5.0...v10.0.0
 [9.5.0]: https://github.com/KnowerLife/SecretSanta/compare/v69.4.0...v9.5.0
 [69.4.0]: https://github.com/KnowerLife/SecretSanta/compare/v69.3.0...v69.4.0
