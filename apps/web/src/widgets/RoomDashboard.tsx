@@ -11,6 +11,7 @@ import type {
 import { useI18n } from '../app/providers/i18n.tsx';
 import { apiFetch, getLocalRoomBootstrap, rememberRoom, roomToken } from '../shared/api/client.ts';
 import { ChatPanel } from '../features/chat/ChatPanel.tsx';
+import { GiftIdeasFilter } from '../features/gift-ideas/GiftIdeasFilter.tsx';
 import { PushControls } from '../features/local-play/PushControls.tsx';
 import { usePwaInstall } from './SiteHeader.tsx';
 import { Scene } from '../shared/ui/Scene.tsx';
@@ -377,6 +378,17 @@ export function RoomDashboard({ code, bootstrap }: { code: string; bootstrap: Ro
               revealed={revealed}
               onReveal={reveal}
             />
+
+            <section className="panel" aria-labelledby="gift-ideas-title">
+              <h2 id="gift-ideas-title">{t('filter.roomTitle')}</h2>
+              <p className="panel__sub">{t('filter.roomSub')}</p>
+              <GiftIdeasFilter
+                compact
+                initialMin={room.budgetMin}
+                initialMax={room.budgetMax}
+                noteKey={room.budgetMin || room.budgetMax ? 'filter.roomNote' : 'filter.note'}
+              />
+            </section>
 
             <section className="panel" aria-labelledby="gift-status-title">
               <h2 id="gift-status-title">{t('dash.giftStatus')}</h2>

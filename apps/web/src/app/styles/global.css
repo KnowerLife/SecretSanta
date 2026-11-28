@@ -839,6 +839,184 @@ main#main,
   gap: 10px;
 }
 
+/* Подбор идей по бюджету и категории: одинаково работает на витрине и в комнате. */
+.ideas-filter {
+  display: grid;
+  gap: var(--santa-space-4);
+}
+
+.ideas-filter__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--santa-space-4);
+  padding: var(--santa-space-4);
+  border: 1px solid var(--santa-line);
+  border-radius: var(--santa-radius);
+  background: var(--santa-surface);
+  box-shadow: var(--santa-shadow-sm);
+}
+
+.ideas-filter fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ideas-filter legend {
+  margin-bottom: var(--santa-space-2);
+  color: var(--santa-ink);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.ideas-filter__range {
+  display: flex;
+  gap: var(--santa-space-2);
+}
+
+.ideas-filter__range label {
+  display: grid;
+  gap: 4px;
+  color: var(--santa-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ideas-filter__range input {
+  width: 110px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--santa-line);
+  border-radius: var(--santa-radius-control);
+  background: var(--santa-surface-2);
+  color: var(--santa-ink);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.ideas-filter__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--santa-space-2);
+}
+
+.ideas-filter__chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--santa-line);
+  border-radius: 999px;
+  background: var(--santa-surface-2);
+  color: var(--santa-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: border-color var(--santa-dur-control) var(--santa-ease-ui), background-color var(--santa-dur-control) var(--santa-ease-ui), color var(--santa-dur-control) var(--santa-ease-ui);
+}
+
+.ideas-filter__chip[aria-pressed='true'] {
+  border-color: var(--santa-primary);
+  background: var(--santa-primary-soft);
+  color: var(--santa-primary-text);
+}
+
+.ideas-filter__reset {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--santa-primary-text);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ideas-filter input:focus-visible,
+.ideas-filter button:focus-visible {
+  outline: 3px solid var(--santa-primary);
+  outline-offset: 2px;
+}
+
+.ideas-filter__status,
+.ideas-filter__note {
+  margin: 0;
+  color: var(--santa-muted);
+  font-size: 0.9rem;
+}
+
+.ideas-filter__note {
+  font-size: 0.85rem;
+}
+
+.ideas-filter__results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--santa-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ideas-filter__idea {
+  display: grid;
+  align-content: start;
+  gap: var(--santa-space-2);
+}
+
+.ideas-filter__idea h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.ideas-filter__idea p {
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.ideas-filter .ideas-filter__price {
+  color: var(--santa-primary-text);
+  font-weight: 800;
+}
+
+.ideas-filter__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ideas-filter__tags li {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--santa-surface-2);
+  color: var(--santa-muted);
+  font-size: 0.78rem;
+}
+
+.ideas-filter__empty {
+  padding: var(--santa-space-5);
+  text-align: center;
+}
+
+.ideas-filter--compact .ideas-filter__controls {
+  padding: var(--santa-space-3);
+}
+
+.ideas-filter--compact .ideas-filter__results {
+  grid-template-columns: 1fr;
+}
+
+.ideas-filter--compact .ideas-filter__idea {
+  padding: var(--santa-space-3);
+}
+
 .card__scene {
   height: 190px;
   overflow: hidden;
@@ -1697,6 +1875,10 @@ main#main,
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--santa-space-5);
   }
+
+  .ideas-filter__results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 760px) {
@@ -1770,6 +1952,18 @@ main#main,
 
   .theme-picker {
     grid-template-columns: 1fr;
+  }
+
+  .ideas-filter__controls {
+    width: 100%;
+  }
+
+  .ideas-filter__range label {
+    flex: 1 1 100px;
+  }
+
+  .ideas-filter__range input {
+    width: 100%;
   }
 
   .footer-inner {

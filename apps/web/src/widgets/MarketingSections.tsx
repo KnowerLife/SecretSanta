@@ -5,6 +5,7 @@ import type { SceneId } from '@secret-santa/art';
 import { useI18n } from '../app/providers/i18n.tsx';
 import { FestiveGarland } from '../shared/ui/FestiveDecor.tsx';
 import { Scene } from '../shared/ui/Scene.tsx';
+import { GiftIdeasFilter } from '../features/gift-ideas/GiftIdeasFilter.tsx';
 import { DemoRoomButton } from '../features/guide/DemoRoomButton.tsx';
 import { SiteGuide } from '../features/guide/SiteGuide.tsx';
 
@@ -264,14 +265,7 @@ export function IdeasSection() {
     <section className="section section--tint">
       <div className="container">
         <Head kicker={t('ideas.kicker')} title={t('ideas.title')} sub={t('ideas.sub')} />
-        <div className="grid grid--4">
-          {['cozy', 'hobby', 'care', 'sweet'].map((item) => (
-            <div className="card card__body" key={item}>
-              <h3>{t(`ideas.${item}.title`)}</h3>
-              <p>{t(`ideas.${item}.text`)}</p>
-            </div>
-          ))}
-        </div>
+        <GiftIdeasFilter />
         <div className="section-art">
           <Scene id="gift-ideas" />
         </div>
