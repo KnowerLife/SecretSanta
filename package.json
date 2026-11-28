@@ -1,6 +1,6 @@
 {
   "name": "secret-santa",
-  "version": "10.0.0",
+  "version": "10.1.0",
   "private": true,
   "type": "module",
   "description": "SecretSanta: PWA for a Secret Santa game on TanStack Start, Mantine and Hono",
